@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PuntoSalud: Reporte Interactivo de Rentabilidad Médica</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0284c7', // SITE BRAND BLUE (Requested)
+                            600: '#0369a1',
+                            700: '#075985',
+                            900: '#0c4a6e',
+                            accent: '#14b8a6', // Teal/Green accent
+                            success: '#10B981',
+                            logo: '#3b82f6', // ORIGINAL LOGO BLUE
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Chart Container Styling - MANDATORY for responsiveness */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            height: 300px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+
+        /* Hero Background with subtle gradient and pattern */
+        .hero-bg {
+            background-color: #ffffff;
+            background-image:
+                radial-gradient(at 100% 100%, rgba(20, 184, 166, 0.08) 0px, transparent 50%),
+                radial-gradient(#e5e7eb 1px, transparent 1px);
+            background-size: 100% 100%, 25px 25px;
+        }
+
+        /* Animations */
+        .fade-in-up {
+            animation: fadeInUp 0.8s ease-out forwards;
+            opacity: 0;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .floating-card {
+            animation: float 4s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-700 font-sans antialiased">
+
+    <!-- Placeholder Comments -->
+    <!-- Chosen Palette: PuntoSalud Custom (#0284c7 Blue, #14b8a6 Teal, #10B981 Green) -->
+
+    <!-- Application Structure Plan:
+         1. Header: Fixed navigation consistent with brand identity.
+         2. Hero Section (Inform): High-impact value proposition with floating metrics.
+         3. KPI Dashboard (Inform): Instant visual summary of key results (Revenue, Occupation, Absenteeism).
+         4. The Problem vs. Solution (Compare): Bar chart visualizing the reduction in lost appointments via WhatsApp automation.
+         5. Financial Projection (Change): Line chart demonstrating cumulative revenue growth over 6 months.
+         6. Ecosystem (Organize): Grid of supported specialists showing market breadth.
+         7. ROI Analysis (Compare): Horizontal bar chart contrasting the low monthly cost vs high recovered revenue.
+         8. Pricing (Organize): Detailed breakdown of plans with a focus on the Professional tier.
+         9. FAQ & Footer: Closing information and trust builders.
+    -->
+
+    <!-- Visualization & Content Choices:
+         1. Hero Metrics -> Goal: Inform -> Floating HTML/CSS Card -> Immediate visual proof of value (No SVG).
+         2. Absenteeism Reduction -> Goal: Compare -> Chart.js Bar Chart -> Contrasts "Traditional" vs "PuntoSalud" clearly.
+         3. Revenue Growth -> Goal: Change -> Chart.js Line Chart -> Visualizes the trajectory of financial success.
+         4. Specialist Grid -> Goal: Organize -> FontAwesome Icons -> Clean representation of target audience (No SVG).
+         5. ROI Analysis -> Goal: Compare -> Chart.js Horizontal Bar -> Highlights the massive return on investment.
+    -->
+
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <!-- HEADER -->
+    <header class="fixed w-full z-50 bg-white/90 backdrop-blur-md shadow-sm transition-all duration-300" id="main-header">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex-shrink-0 flex items-center cursor-pointer" onclick="window.scrollTo(0,0)">
+                    <!-- Using FontAwesome icon instead of SVG logo -->
+                    <i class="fa-solid fa-heart-pulse text-brand-logo text-3xl mr-2"></i>
+                    <span class="font-bold text-2xl text-gray-900 tracking-tight">Punto<span class="text-brand-logo">Salud</span></span>
+                </div>
+                <nav class="hidden md:flex space-x-8 items-center">
+                    <a href="#kpis" class="text-gray-600 hover:text-brand-500 font-medium transition">Resultados</a>
+                    <a href="#analisis" class="text-gray-600 hover:text-brand-500 font-medium transition">Análisis</a>
+                    <a href="#roi" class="text-gray-600 hover:text-brand-500 font-medium transition">ROI</a>
+                    <a href="#precios" class="text-gray-600 hover:text-brand-500 font-medium transition">Planes</a>
+                </nav>
+                <div class="hidden md:flex items-center space-x-4">
+                    <button class="bg-brand-500 hover:bg-brand-600 text-white px-6 py-2.5 rounded-full text-sm font-bold transition shadow-lg shadow-brand-500/20">
+                        Ver Demo
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section class="relative pt-32 pb-20 lg:pt-40 lg:pb-28 hero-bg border-b border-gray-100 overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="lg:grid lg:grid-cols-12 lg:gap-12 items-center">
+
+                <!-- Text Content -->
+                <div class="lg:col-span-6 text-center lg:text-left fade-in-up" style="animation-delay: 0.1s;">
+                    <div class="inline-flex items-center px-4 py-1.5 rounded-full border border-gray-200 bg-white/50 text-gray-600 text-xs font-semibold mb-6">
+                        <i class="fa-solid fa-chart-line text-brand-accent mr-2"></i> Datos reales de consultorios en México
+                    </div>
+                    <h1 class="text-4xl tracking-tight font-extrabold text-gray-900 sm:text-5xl md:text-6xl mb-6 leading-tight">
+                        Transforma Datos en <br>
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-500 to-brand-accent">Rentabilidad Real</span>
+                    </h1>
+                    <p class="mt-4 text-lg text-gray-600 max-w-2xl mx-auto lg:mx-0">
+                        Un análisis profundo de cómo la automatización de citas y el control financiero eliminan las pérdidas invisibles en su consultorio.
+                    </p>
+
+                    <div class="mt-8 flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
+                        <div class="flex items-center space-x-2 text-sm font-medium text-gray-500">
+                            <i class="fa-solid fa-shield-halved text-brand-500"></i>
+                            <span>Datos Encriptados</span>
+                        </div>
+                        <div class="flex items-center space-x-2 text-sm font-medium text-gray-500">
+                            <i class="fa-solid fa-headset text-brand-500"></i>
+                            <span>Soporte 24/7</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Visual Content -->
+                <div class="lg:col-span-6 mt-16 lg:mt-0 relative fade-in-up" style="animation-delay: 0.3s;">
+                    <!-- Floating Card Effect using CSS/HTML -->
+                    <div class="relative bg-white rounded-3xl shadow-2xl p-6 border border-gray-100 max-w-md mx-auto transform rotate-2 hover:rotate-0 transition duration-500">
+                        <div class="flex items-center justify-between border-b border-gray-100 pb-4 mb-4">
+                            <div>
+                                <p class="text-xs text-gray-400 uppercase font-bold tracking-wider">Balance Mensual</p>
+                                <p class="text-2xl font-extrabold text-gray-900">$45,200 MXN</p>
+                            </div>
+                            <div class="bg-green-100 text-green-600 px-3 py-1 rounded-full text-xs font-bold flex items-center">
+                                <i class="fa-solid fa-arrow-up mr-1"></i> 18%
+                            </div>
+                        </div>
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center">
+                                    <div class="w-8 h-8 rounded-full bg-brand-100 flex items-center justify-center text-brand-500 mr-3">
+                                        <i class="fa-regular fa-calendar-check"></i>
+                                    </div>
+                                    <span class="text-sm font-medium text-gray-600">Citas Completadas</span>
+                                </div>
+                                <span class="font-bold text-gray-900">42</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center">
+                                    <div class="w-8 h-8 rounded-full bg-brand-accent/10 flex items-center justify-center text-brand-accent mr-3">
+                                        <i class="fa-solid fa-whatsapp"></i>
+                                    </div>
+                                    <span class="text-sm font-medium text-gray-600">Recordatorios Enviados</span>
+                                </div>
+                                <span class="font-bold text-gray-900">38</span>
+                            </div>
+                        </div>
+
+                        <!-- Absolute Badge -->
+                        <div class="absolute -right-4 -bottom-4 bg-brand-500 text-white px-4 py-2 rounded-lg shadow-lg floating-card">
+                            <i class="fa-solid fa-bolt mr-2"></i> Optimizado
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- KPI DASHBOARD -->
+    <section id="kpis" class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="mb-12">
+                <h2 class="text-3xl font-extrabold text-gray-900">Impacto Inmediato</h2>
+                <p class="text-gray-500 mt-2 text-lg">Resultados promedio observados en el primer mes de implementación.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- KPI 1 -->
+                <div class="bg-gray-50 rounded-2xl p-8 border border-transparent hover:border-brand-500 transition-all duration-300 group">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="bg-white p-3 rounded-xl shadow-sm group-hover:scale-110 transition">
+                            <i class="fa-solid fa-chart-line text-brand-500 text-2xl"></i>
+                        </div>
+                        <span class="bg-green-100 text-green-700 text-xs font-bold px-2 py-1 rounded-full">+35%</span>
+                    </div>
+                    <h3 class="text-4xl font-extrabold text-gray-900 mb-1">98%</h3>
+                    <p class="text-sm font-bold text-gray-400 uppercase tracking-wider">Tasa de Ocupación</p>
+                    <p class="text-gray-600 mt-4 text-sm">Eliminación de tiempos muertos mediante detección automática de huecos.</p>
+                </div>
+
+                <!-- KPI 2 -->
+                <div class="bg-gray-50 rounded-2xl p-8 border border-transparent hover:border-brand-accent transition-all duration-300 group">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="bg-white p-3 rounded-xl shadow-sm group-hover:scale-110 transition">
+                            <i class="fa-solid fa-user-slash text-brand-accent text-2xl"></i>
+                        </div>
+                        <span class="bg-brand-100 text-brand-700 text-xs font-bold px-2 py-1 rounded-full">Meta Cumplida</span>
+                    </div>
+                    <h3 class="text-4xl font-extrabold text-gray-900 mb-1">-40%</h3>
+                    <p class="text-sm font-bold text-gray-400 uppercase tracking-wider">Reducción de Ausentismo</p>
+                    <p class="text-gray-600 mt-4 text-sm">Gracias a las confirmaciones automáticas vía WhatsApp sin intervención humana.</p>
+                </div>
+
+                <!-- KPI 3 -->
+                <div class="bg-gray-50 rounded-2xl p-8 border border-transparent hover:border-brand-900 transition-all duration-300 group">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="bg-white p-3 rounded-xl shadow-sm group-hover:scale-110 transition">
+                            <i class="fa-solid fa-wallet text-brand-900 text-2xl"></i>
+                        </div>
+                        <span class="bg-blue-100 text-blue-700 text-xs font-bold px-2 py-1 rounded-full">ROI Positivo</span>
+                    </div>
+                    <h3 class="text-4xl font-extrabold text-gray-900 mb-1">$0</h3>
+                    <p class="text-sm font-bold text-gray-400 uppercase tracking-wider">Citas Perdidas</p>
+                    <p class="text-gray-600 mt-4 text-sm">Recuperación total de ingresos que antes se perdían por inasistencias.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ABSENTEEISM CHART SECTION -->
+    <section id="analisis" class="py-20 bg-brand-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <div>
+                    <div class="inline-flex items-center px-3 py-1 rounded-full bg-white text-brand-600 text-xs font-bold mb-4 shadow-sm">
+                        <i class="fa-brands fa-whatsapp mr-2 text-lg"></i> Automatización Inteligente
+                    </div>
+                    <h2 class="text-3xl font-extrabold text-gray-900 mb-6">El Fin de las Citas Fantasma</h2>
+                    <p class="text-lg text-gray-600 mb-6">
+                        El método tradicional (papel o email) tiene una tasa de fallo alta. PuntoSalud utiliza la ubicuidad de WhatsApp para asegurar que el paciente confirme o libere el espacio a tiempo.
+                    </p>
+                    <ul class="space-y-4">
+                        <li class="flex items-start">
+                            <i class="fa-solid fa-check-circle text-brand-success mt-1 mr-3 text-xl"></i>
+                            <div>
+                                <h4 class="font-bold text-gray-900">Confirmación Inmediata</h4>
+                                <p class="text-sm text-gray-500">El paciente responde con un solo clic desde su celular.</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fa-solid fa-check-circle text-brand-success mt-1 mr-3 text-xl"></i>
+                            <div>
+                                <h4 class="font-bold text-gray-900">Reprogramación Automática</h4>
+                                <p class="text-sm text-gray-500">Si un paciente cancela, el sistema ofrece el hueco a la lista de espera.</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="bg-white p-6 rounded-3xl shadow-xl">
+                    <div class="mb-4 text-center">
+                        <h3 class="text-lg font-bold text-gray-800">Tasa de Ausentismo Comparativa</h3>
+                        <p class="text-xs text-gray-400">Promedio mensual en consultorios urbanos</p>
+                    </div>
+                    <!-- Chart Container -->
+                    <div class="chart-container">
+                        <canvas id="absenteeismChart"></canvas>
+                    </div>
+                    <div class="mt-4 text-center text-xs text-gray-400 italic">
+                        Fuente: Datos internos PuntoSalud 2025
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- REVENUE GROWTH SECTION -->
+    <section class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-extrabold text-gray-900">Crecimiento Financiero Sostenido</h2>
+                <p class="text-gray-500 mt-2 max-w-2xl mx-auto">
+                    Al recuperar citas perdidas y optimizar la agenda, los ingresos del consultorio muestran una tendencia positiva acumulativa mes a mes.
+                </p>
+            </div>
+
+            <div class="bg-white border border-gray-100 shadow-lg rounded-3xl p-6 md:p-10">
+                <div class="chart-container w-full" style="max-width: 800px;">
+                    <canvas id="revenueChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ROI SECTION -->
+    <section id="roi" class="py-20 bg-brand-900 text-white relative overflow-hidden">
+        <!-- Background accents -->
+        <div class="absolute top-0 right-0 w-96 h-96 bg-brand-700 rounded-full mix-blend-multiply filter blur-3xl opacity-20 transform translate-x-1/2 -translate-y-1/2"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                <div>
+                    <h2 class="text-3xl font-extrabold mb-6">Retorno de Inversión (ROI)</h2>
+                    <p class="text-brand-100 text-lg mb-8 leading-relaxed">
+                        La matemática es simple: Una sola consulta de especialista en México oscila entre $800 y $1,500 MXN. El Plan Profesional cuesta $999 MXN.
+                    </p>
+                    <div class="bg-white/10 rounded-xl p-6 backdrop-blur-sm border border-white/10 mb-6">
+                        <p class="font-bold text-xl mb-2">La Regla del 1:1</p>
+                        <p class="text-sm text-brand-100">
+                            Con solo evitar <strong>1 cita perdida</strong> al mes, el sistema se paga solo. Todo lo demás es ganancia pura.
+                        </p>
+                    </div>
+                    <button class="bg-brand-success hover:bg-green-600 text-white px-8 py-3 rounded-full font-bold transition shadow-lg flex items-center">
+                        Calcula tu ROI <i class="fa-solid fa-calculator ml-2"></i>
+                    </button>
+                </div>
+
+                <div class="bg-white text-gray-800 p-8 rounded-3xl shadow-2xl">
+                    <div class="mb-4">
+                        <h3 class="font-bold text-lg">Costo vs. Valor Recuperado</h3>
+                        <p class="text-xs text-gray-500">Comparativa mensual Plan Profesional</p>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="roiChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SPECIALISTS GRID -->
+    <section class="py-20 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <p class="text-center text-xs font-bold text-gray-400 uppercase tracking-[0.2em] mb-12">Optimizando consultorios de:</p>
+            <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-8 justify-items-center opacity-60 grayscale hover:grayscale-0 transition-all duration-500">
+                <!-- Specialist 1 -->
+                <div class="flex flex-col items-center group cursor-default">
+                    <i class="fa-solid fa-tooth text-3xl mb-3 text-gray-400 group-hover:text-brand-500 transition"></i>
+                    <span class="text-[11px] font-bold uppercase text-gray-500 group-hover:text-gray-900">Dentistas</span>
+                </div>
+                <!-- Specialist 2 -->
+                <div class="flex flex-col items-center group cursor-default">
+                    <i class="fa-solid fa-brain text-3xl mb-3 text-gray-400 group-hover:text-brand-500 transition"></i>
+                    <span class="text-[11px] font-bold uppercase text-gray-500 group-hover:text-gray-900">Psicólogos</span>
+                </div>
+                <!-- Specialist 3 -->
+                <div class="flex flex-col items-center group cursor-default">
+                    <i class="fa-solid fa-user-doctor text-3xl mb-3 text-gray-400 group-hover:text-brand-500 transition"></i>
+                    <span class="text-[11px] font-bold uppercase text-gray-500 group-hover:text-gray-900">Médicos</span>
+                </div>
+                <!-- Specialist 4 -->
+                <div class="flex flex-col items-center group cursor-default">
+                    <i class="fa-solid fa-apple-whole text-3xl mb-3 text-gray-400 group-hover:text-brand-500 transition"></i>
+                    <span class="text-[11px] font-bold uppercase text-gray-500 group-hover:text-gray-900">Nutriólogos</span>
+                </div>
+                <!-- Specialist 5 -->
+                <div class="flex flex-col items-center group cursor-default">
+                    <i class="fa-solid fa-spa text-3xl mb-3 text-gray-400 group-hover:text-brand-500 transition"></i>
+                    <span class="text-[11px] font-bold uppercase text-gray-500 group-hover:text-gray-900">Fisioterapia</span>
+                </div>
+                <!-- Specialist 6 -->
+                <div class="flex flex-col items-center group cursor-default">
+                    <i class="fa-solid fa-sparkles text-3xl mb-3 text-gray-400 group-hover:text-brand-500 transition"></i>
+                    <span class="text-[11px] font-bold uppercase text-gray-500 group-hover:text-gray-900">Derma</span>
+                </div>
+                <!-- Specialist 7 -->
+                <div class="flex flex-col items-center group cursor-default">
+                    <i class="fa-solid fa-stethoscope text-3xl mb-3 text-gray-400 group-hover:text-brand-500 transition"></i>
+                    <span class="text-[11px] font-bold uppercase text-gray-500 group-hover:text-gray-900">Urólogos</span>
+                </div>
+                <!-- Specialist 8 -->
+                <div class="flex flex-col items-center group cursor-default">
+                    <i class="fa-solid fa-baby text-3xl mb-3 text-gray-400 group-hover:text-brand-500 transition"></i>
+                    <span class="text-[11px] font-bold uppercase text-gray-500 group-hover:text-gray-900">Pediatras</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PRICING CARDS -->
+    <section id="precios" class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl font-extrabold text-gray-900">Planes Flexibles</h2>
+                <p class="text-gray-500 mt-2">Sin contratos forzosos. Cancela cuando quieras.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch">
+                <!-- Esencial -->
+                <div class="bg-white rounded-3xl p-8 shadow-lg border border-gray-100 hover:border-brand-500 transition-colors flex flex-col">
+                    <h3 class="text-xl font-bold text-gray-900">Esencial</h3>
+                    <div class="my-6">
+                        <span class="text-4xl font-extrabold text-gray-900">$499</span>
+                        <span class="text-gray-500">/mes</span>
+                    </div>
+                    <ul class="space-y-4 mb-8 flex-1 text-sm text-gray-600">
+                        <li class="flex items-center"><i class="fa-solid fa-check text-brand-success mr-3"></i> Gestión de citas básica</li>
+                        <li class="flex items-center"><i class="fa-solid fa-check text-brand-success mr-3"></i> Expediente digital</li>
+                        <li class="flex items-center"><i class="fa-solid fa-check text-brand-success mr-3"></i> Recordatorios por Email</li>
+                        <li class="flex items-center"><i class="fa-solid fa-check text-brand-success mr-3"></i> Soporte técnico básico</li>
+                    </ul>
+                    <button class="w-full py-3 bg-brand-50 text-brand-600 font-bold rounded-full hover:bg-brand-100 transition">
+                        Comenzar Prueba
+                    </button>
+                </div>
+
+                <!-- Profesional -->
+                <div class="bg-white rounded-3xl p-8 shadow-2xl border-2 border-brand-500 relative transform md:-translate-y-4 flex flex-col">
+                    <div class="absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-brand-500 text-white px-4 py-1 rounded-full text-xs font-bold shadow-md">
+                        Más Popular
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900">Profesional</h3>
+                    <div class="my-6">
+                        <span class="text-5xl font-extrabold text-gray-900">$999</span>
+                        <span class="text-gray-500">/mes</span>
+                    </div>
+                    <ul class="space-y-4 mb-8 flex-1 text-sm font-medium text-gray-800">
+                        <li class="flex items-center"><i class="fa-solid fa-check text-brand-500 mr-3"></i> Todo lo del plan Esencial</li>
+                        <li class="flex items-center text-brand-600"><i class="fa-brands fa-whatsapp text-green-500 mr-3 text-lg"></i> WhatsApp Automático</li>
+                        <li class="flex items-center"><i class="fa-solid fa-chart-line text-brand-500 mr-3"></i> Tablero Financiero (P&L)</li>
+                        <li class="flex items-center"><i class="fa-solid fa-calendar-check text-brand-500 mr-3"></i> Detección de "Huecos"</li>
+                    </ul>
+                    <button class="w-full py-4 bg-brand-500 text-white font-bold rounded-full shadow-lg hover:bg-brand-600 transition transform hover:scale-105">
+                        Elegir Profesional
+                    </button>
+                </div>
+
+                <!-- Clínica -->
+                <div class="bg-white rounded-3xl p-8 shadow-lg border border-gray-100 hover:border-brand-500 transition-colors flex flex-col">
+                    <h3 class="text-xl font-bold text-gray-900">Clínica</h3>
+                    <div class="my-6">
+                        <span class="text-4xl font-extrabold text-gray-900">$2,499</span>
+                        <span class="text-gray-500">/mes</span>
+                    </div>
+                    <ul class="space-y-4 mb-8 flex-1 text-sm text-gray-600">
+                        <li class="flex items-center"><i class="fa-solid fa-check text-brand-success mr-3"></i> Todo lo del plan Profesional</li>
+                        <li class="flex items-center"><i class="fa-solid fa-users text-brand-success mr-3"></i> Hasta 5 Usuarios</li>
+                        <li class="flex items-center"><i class="fa-solid fa-user-nurse text-brand-success mr-3"></i> Rol de Recepcionista</li>
+                        <li class="flex items-center"><i class="fa-solid fa-file-invoice-dollar text-brand-success mr-3"></i> Facturación Electrónica</li>
+                    </ul>
+                    <button class="w-full py-3 bg-brand-50 text-brand-600 font-bold rounded-full hover:bg-brand-100 transition">
+                        Contactar Ventas
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ SECTION -->
+    <section class="py-20 bg-gray-50">
+        <div class="max-w-4xl mx-auto px-4">
+            <h2 class="text-3xl font-extrabold text-center mb-12">Preguntas Frecuentes</h2>
+            <div class="space-y-4" id="faq-container">
+                <!-- Questions injected via JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="bg-brand-900 text-white pt-16 pb-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <div class="flex items-center justify-center mb-6">
+                <i class="fa-solid fa-heart-pulse text-brand-logo text-2xl mr-2"></i>
+                <span class="font-bold text-xl tracking-tight">Punto<span class="text-brand-logo">Salud</span></span>
+            </div>
+            <p class="text-gray-400 text-sm mb-8">
+                Empoderando a los profesionales de la salud en México con tecnología simple y poderosa.
+            </p>
+            <div class="flex justify-center space-x-6 mb-8">
+                <a href="#" class="text-gray-400 hover:text-white transition"><i class="fa-brands fa-facebook-f"></i></a>
+                <a href="#" class="text-gray-400 hover:text-white transition"><i class="fa-brands fa-instagram"></i></a>
+                <a href="#" class="text-gray-400 hover:text-white transition"><i class="fa-brands fa-linkedin-in"></i></a>
+            </div>
+            <div class="border-t border-gray-800 pt-8 text-xs text-gray-500">
+                &copy; 2026 PuntoSalud México S.A. de C.V. Todos los derechos reservados.
+            </div>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // --- DATA & CONTENT ---
+
+        // FAQ Data
+        const faqs = [
+            { q: "¿Es difícil migrar mis datos actuales?", a: "Para nada. Nuestro equipo de soporte le asiste en la importación de su base de datos de pacientes desde archivos Excel o desde su software anterior sin costo adicional." },
+            { q: "¿Los recordatorios de WhatsApp tienen costo extra?", a: "En el plan Profesional, incluimos un número generoso de recordatorios automáticos al mes para cubrir la operación de un consultorio estándar en México." },
+            { q: "¿Qué especialidades médicas pueden usar PuntoSalud?", a: "PuntoSalud está diseñado para todo tipo de profesionales de la salud en México: dentistas, psicólogos, nutricionistas, urólogos, fisioterapeutas y más." },
+            { q: "¿Cómo ayuda a identificar pérdidas económicas?", a: "El sistema analiza huecos en la agenda y calcula el valor monetario perdido para que pueda tomar acciones estratégicas." },
+            { q: "¿Mis datos están seguros?", a: "Sí. Utilizamos cifrado de grado bancario y cumplimos con la normativa mexicana de protección de datos personales." }
+        ];
+
+        // --- CHART CONFIGURATION ---
+
+        const commonChartOptions = {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        font: { family: "'Inter', sans-serif", size: 12 },
+                        padding: 20
+                    }
+                },
+                tooltip: {
+                    backgroundColor: 'rgba(12, 74, 110, 0.9)', // Brand 900
+                    titleFont: { family: "'Inter', sans-serif", size: 13 },
+                    bodyFont: { family: "'Inter', sans-serif", size: 12 },
+                    padding: 12,
+                    cornerRadius: 8,
+                    callbacks: {
+                        title: function(tooltipItems) {
+                            const item = tooltipItems[0];
+                            let label = item.chart.data.labels[item.dataIndex];
+                            if (Array.isArray(label)) return label.join(' ');
+                            return label;
+                        }
+                    }
+                }
+            }
+        };
+
+        // 1. Absenteeism Chart
+        const ctxAbsenteeism = document.getElementById('absenteeismChart').getContext('2d');
+        new Chart(ctxAbsenteeism, {
+            type: 'bar',
+            data: {
+                labels: [['Gestión', 'Tradicional'], ['Con', 'PuntoSalud']],
+                datasets: [{
+                    label: 'Tasa de Ausentismo (%)',
+                    data: [35, 5],
+                    backgroundColor: ['#94a3b8', '#10B981'], // Gray vs Brand Success
+                    borderRadius: 8,
+                    barPercentage: 0.6
+                }]
+            },
+            options: {
+                ...commonChartOptions,
+                plugins: { ...commonChartOptions.plugins, legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { callback: function(value){return value + '%'} } },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+
+        // 2. Revenue Chart
+        const ctxRevenue = document.getElementById('revenueChart').getContext('2d');
+        new Chart(ctxRevenue, {
+            type: 'line',
+            data: {
+                labels: ['Mes 1', 'Mes 2', 'Mes 3', 'Mes 4', 'Mes 5', 'Mes 6'],
+                datasets: [{
+                    label: 'Ingresos Acumulados (MXN)',
+                    data: [15000, 22000, 35000, 48000, 62000, 78000],
+                    borderColor: '#0284c7', // Brand 500
+                    backgroundColor: 'rgba(2, 132, 199, 0.1)',
+                    borderWidth: 3,
+                    pointBackgroundColor: '#fff',
+                    pointBorderColor: '#0284c7',
+                    pointRadius: 5,
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                ...commonChartOptions,
+                scales: {
+                    y: { beginAtZero: false, grid: { color: '#f1f5f9' } },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+
+        // 3. ROI Chart
+        const ctxROI = document.getElementById('roiChart').getContext('2d');
+        new Chart(ctxROI, {
+            type: 'bar',
+            data: {
+                labels: [['Costo', 'Mensual'], ['Valor', 'Recuperado']],
+                datasets: [{
+                    label: 'MXN',
+                    data: [999, 4500],
+                    backgroundColor: ['#F59E0B', '#0284c7'], // Warning (Cost) vs Brand Blue (Value)
+                    borderRadius: 8,
+                    barPercentage: 0.6
+                }]
+            },
+            options: {
+                ...commonChartOptions,
+                indexAxis: 'y',
+                plugins: { ...commonChartOptions.plugins, legend: { display: false } },
+                scales: {
+                    x: { beginAtZero: true, grid: { display: false } },
+                    y: { grid: { display: false } }
+                }
+            }
+        });
+
+        // --- DOM MANIPULATION ---
+
+        // Populate FAQ
+        const faqContainer = document.getElementById('faq-container');
+        faqs.forEach((item, index) => {
+            const div = document.createElement('div');
+            div.className = 'bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden';
+            div.innerHTML = `
+                <button class="flex justify-between items-center w-full px-6 py-4 text-left font-bold text-gray-800 focus:outline-none hover:bg-gray-50 transition" onclick="toggleFAQ('faq-${index}')">
+                    <span>${item.q}</span>
+                    <i class="fa-solid fa-chevron-down text-brand-500 transition-transform duration-200" id="icon-faq-${index}"></i>
+                </button>
+                <div id="faq-${index}" class="hidden px-6 pb-4 text-sm text-gray-600 leading-relaxed border-t border-gray-50 pt-4">
+                    ${item.a}
+                </div>
+            `;
+            faqContainer.appendChild(div);
+        });
+
+        function toggleFAQ(id) {
+            const content = document.getElementById(id);
+            const icon = document.getElementById('icon-' + id.replace('faq-', 'faq-')); // simplified ID logic
+
+            if (content.classList.contains('hidden')) {
+                content.classList.remove('hidden');
+                icon.classList.add('rotate-180');
+            } else {
+                content.classList.add('hidden');
+                icon.classList.remove('rotate-180');
+            }
+        }
+
+        // Header Scroll Effect
+        const header = document.getElementById('main-header');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 10) {
+                header.classList.add('shadow-md', 'bg-white/95');
+                header.classList.remove('bg-white/0');
+            } else {
+                header.classList.remove('shadow-md', 'bg-white/95');
+                header.classList.add('bg-white/0');
+            }
+        });
+    </script>
+</body>
+</html>

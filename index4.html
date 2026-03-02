@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PuntoSalud | Gestión Inteligente para Consultorios en México</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Configuración de Tailwind y Colores de Marca -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0284c7', // AZUL DEL SITIO
+                            600: '#0369a1',
+                            700: '#075985',
+                            900: '#0c4a6e',
+                            accent: '#14b8a6',
+                            logo: '#3b82f6', // AZUL DEL LOGO
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        html { scroll-behavior: smooth; }
+
+        /* Fondo con degradado verde sutil y patrón de puntos del Hero */
+        .hero-custom-bg {
+            background-color: #ffffff;
+            background-image:
+                radial-gradient(at 100% 100%, rgba(20, 184, 166, 0.08) 0px, transparent 50%),
+                radial-gradient(#e5e7eb 1px, transparent 1px);
+            background-size: 100% 100%, 25px 25px;
+        }
+
+        .fade-in-up {
+            animation: fadeInUp 0.8s ease-out;
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Estilos para el slider de testimonios */
+        .testimonial-container {
+            display: flex;
+            transition: transform 0.5s ease-in-out;
+        }
+        .testimonial-slide {
+            min-width: 100%;
+        }
+
+        /* Animación para tarjeta flotante de ingresos */
+        .floating-card {
+            animation: float 4s ease-in-out infinite;
+        }
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+    </style>
+</head>
+<body class="font-sans text-gray-700 antialiased bg-white">
+
+    <!-- HEADER -->
+    <header class="fixed w-full z-50 bg-white/90 backdrop-blur-md shadow-sm transition-all duration-300" id="main-header">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex-shrink-0 flex items-center cursor-pointer" onclick="window.scrollTo(0,0)">
+                    <i class="fa-solid fa-heart-pulse text-brand-logo text-3xl mr-2"></i>
+                    <span class="font-bold text-2xl text-gray-900 tracking-tight">Punto<span class="text-brand-logo">Salud</span></span>
+                </div>
+
+                <nav class="hidden md:flex space-x-8 items-center">
+                    <a href="#soluciones" class="text-gray-600 hover:text-brand-500 font-medium transition">Servicios</a>
+                    <a href="#nosotros" class="text-gray-600 hover:text-brand-500 font-medium transition">Nosotros</a>
+                    <a href="#precios" class="text-gray-600 hover:text-brand-500 font-medium transition">Precios</a>
+                    <a href="#profesionales" class="text-gray-600 hover:text-brand-500 font-medium transition">Profesionales</a>
+                </nav>
+
+                <div class="hidden md:flex items-center space-x-4">
+                    <a href="#" class="text-brand-500 font-semibold hover:text-brand-700 transition">Iniciar Sesión</a>
+                    <a href="#demo" class="bg-brand-500 hover:bg-brand-600 text-white px-6 py-2.5 rounded-full text-sm font-bold transition shadow-lg shadow-brand-500/20">
+                        Reserve Su Cita Ahora
+                    </a>
+                </div>
+
+                <div class="md:hidden flex items-center">
+                    <button id="mobile-menu-btn" class="text-gray-600 hover:text-brand-500 focus:outline-none">
+                        <i class="fa-solid fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-gray-100 absolute w-full shadow-lg">
+            <div class="px-4 pt-2 pb-6 space-y-2">
+                <a href="#inicio" class="block px-3 py-2 text-base font-medium text-gray-700 hover:text-brand-500">Inicio</a>
+                <a href="#soluciones" class="block px-3 py-2 text-base font-medium text-gray-700 hover:text-brand-500">Servicios</a>
+                <a href="#precios" class="block px-3 py-2 text-base font-medium text-gray-700 hover:text-brand-500">Precios</a>
+                <a href="#" class="block px-3 py-2 text-base font-medium text-brand-500 bg-brand-50 rounded-md">Probar Gratis</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section id="inicio" class="relative pt-32 pb-20 lg:pt-40 lg:pb-28 hero-custom-bg overflow-hidden border-b border-gray-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+            <div class="lg:grid lg:grid-cols-12 lg:gap-8 items-center">
+                <div class="lg:col-span-6 text-center lg:text-left fade-in-up">
+                    <div class="inline-flex items-center px-4 py-1.5 rounded-full border border-gray-200 bg-white/50 text-gray-600 text-xs font-semibold mb-6">
+                        <i class="fa-solid fa-check-circle text-brand-accent mr-2"></i> Sistema líder en gestión de citas médicas
+                    </div>
+                    <h1 class="text-4xl tracking-tight font-extrabold text-gray-900 sm:text-5xl md:text-6xl mb-6 leading-tight">
+                        Tu consultorio, <br>
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-500 to-brand-accent">más rentable y organizado.</span>
+                    </h1>
+                    <p class="mt-4 text-lg text-gray-600 max-w-2xl mx-auto lg:mx-0">
+                        La plataforma inteligente para dentistas, psicólogos y especialistas. Agenda citas, reduce el ausentismo y visualiza tus ganancias en tiempo real.
+                    </p>
+
+                    <div class="mt-8 space-y-3">
+                        <div class="flex items-center justify-center lg:justify-start">
+                            <i class="fa-solid fa-circle-check text-brand-accent mr-3"></i>
+                            <span class="text-gray-700 font-medium text-sm">Visibilidad completa de tiempos disponibles y ocupados</span>
+                        </div>
+                        <div class="flex items-center justify-center lg:justify-start">
+                            <i class="fa-solid fa-circle-check text-brand-accent mr-3"></i>
+                            <span class="text-gray-700 font-medium text-sm">Reportes automáticos de pérdidas y ganancias</span>
+                        </div>
+                        <div class="flex items-center justify-center lg:justify-start">
+                            <i class="fa-solid fa-circle-check text-brand-accent mr-3"></i>
+                            <span class="text-gray-700 font-medium text-sm">Para múltiples especialidades médicas en todo México</span>
+                        </div>
+                    </div>
+
+                    <div class="mt-10 sm:flex sm:justify-center lg:justify-start gap-4">
+                        <a href="#registro" class="w-full sm:w-auto flex items-center justify-center px-8 py-4 text-base font-bold rounded-full text-white bg-brand-500 hover:bg-brand-600 shadow-xl shadow-brand-500/20 transition transform hover:-translate-y-1">
+                            Comenzar ahora
+                        </a>
+                        <a href="#demo" class="mt-3 sm:mt-0 w-full sm:w-auto flex items-center justify-center px-8 py-4 border border-gray-300 text-base font-bold rounded-full text-gray-700 bg-white hover:bg-gray-50 transition">
+                            <i class="fa-regular fa-circle-play mr-2 text-brand-500"></i> Ver Demo
+                        </a>
+                    </div>
+
+                    <div class="mt-10 flex items-center justify-center lg:justify-start space-x-8 opacity-60">
+                        <div class="flex items-center space-x-2">
+                            <i class="fa-solid fa-shield-halved text-gray-500"></i>
+                            <span class="text-sm font-medium text-gray-500">Datos Encriptados</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <i class="fa-solid fa-headset text-gray-500"></i>
+                            <span class="text-sm font-medium text-gray-500">Soporte 24/7</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-6 mt-16 lg:mt-0 relative">
+                    <div class="relative rounded-3xl shadow-2xl overflow-hidden border-4 border-white transform rotate-1 hover:rotate-0 transition duration-500">
+                        <img src="https://images.unsplash.com/photo-1594824476967-48c8b964273f?auto=format&fit=crop&w=1000&q=80" alt="Médico utilizando sistema PuntoSalud en smartphone" class="w-full h-auto object-cover">
+                        <div class="absolute bottom-10 left-6 right-6 bg-white p-4 rounded-2xl shadow-2xl border border-gray-100 flex items-center space-x-4 floating-card max-w-xs mx-auto md:max-w-sm">
+                            <div class="bg-green-100 p-3 rounded-xl text-green-600">
+                                <i class="fa-solid fa-arrow-trend-up text-xl"></i>
+                            </div>
+                            <div>
+                                <p class="text-[10px] text-gray-400 uppercase font-bold tracking-widest mb-0.5">Ingresos este mes</p>
+                                <p class="text-xl font-extrabold text-gray-900">+18% vs mes anterior</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ESPECIALISTAS MODERNOS -->
+    <section class="py-16 bg-gray-50/30 border-b border-gray-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <p class="text-center text-xs font-bold text-gray-400 uppercase tracking-[0.2em] mb-12">Ideal para especialistas modernos</p>
+            <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-8 items-center justify-items-center opacity-60 grayscale hover:grayscale-0 transition-all duration-500">
+                <div class="flex flex-col items-center group">
+                    <i class="fa-solid fa-tooth text-3xl mb-3 text-gray-400 group-hover:text-brand-500 transition"></i>
+                    <span class="text-[11px] font-bold uppercase text-gray-500 group-hover:text-gray-900 transition">Dentistas</span>
+                </div>
+                <div class="flex flex-col items-center group">
+                    <i class="fa-solid fa-brain text-3xl mb-3 text-gray-400 group-hover:text-brand-500 transition"></i>
+                    <span class="text-[11px] font-bold uppercase text-gray-500 group-hover:text-gray-900 transition">Psicólogos</span>
+                </div>
+                <div class="flex flex-col items-center group">
+                    <i class="fa-solid fa-user-doctor text-3xl mb-3 text-gray-400 group-hover:text-brand-500 transition"></i>
+                    <span class="text-[11px] font-bold uppercase text-gray-500 group-hover:text-gray-900 transition">Médicos Grales.</span>
+                </div>
+                <div class="flex flex-col items-center group">
+                    <i class="fa-solid fa-apple-whole text-3xl mb-3 text-gray-400 group-hover:text-brand-500 transition"></i>
+                    <span class="text-[11px] font-bold uppercase text-gray-500 group-hover:text-gray-900 transition">Nutriólogos</span>
+                </div>
+                <div class="flex flex-col items-center group">
+                    <i class="fa-solid fa-spa text-3xl mb-3 text-gray-400 group-hover:text-brand-500 transition"></i>
+                    <span class="text-[11px] font-bold uppercase text-gray-500 group-hover:text-gray-900 transition">Fisioterapeutas</span>
+                </div>
+                <div class="flex flex-col items-center group">
+                    <i class="fa-solid fa-sparkles text-3xl mb-3 text-gray-400 group-hover:text-brand-500 transition"></i>
+                    <span class="text-[11px] font-bold uppercase text-gray-500 group-hover:text-gray-900 transition">Dermatólogos</span>
+                </div>
+                <div class="flex flex-col items-center group">
+                    <i class="fa-solid fa-stethoscope text-3xl mb-3 text-gray-400 group-hover:text-brand-500 transition"></i>
+                    <span class="text-[11px] font-bold uppercase text-gray-500 group-hover:text-gray-900 transition">Urólogos</span>
+                </div>
+                <div class="flex flex-col items-center group">
+                    <i class="fa-solid fa-baby text-3xl mb-3 text-gray-400 group-hover:text-brand-500 transition"></i>
+                    <span class="text-[11px] font-bold uppercase text-gray-500 group-hover:text-gray-900 transition">Pediatras</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TRANSFORMACIÓN CON DATOS -->
+    <section id="soluciones" class="py-24 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-4xl font-extrabold text-gray-900 mb-4">Transforme Su Práctica Médica con <br> Datos Inteligentes</h2>
+                <p class="text-lg text-gray-500 max-w-3xl mx-auto">Todo lo que necesita para optimizar su agenda y maximizar la rentabilidad de su consultorio</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="bg-white rounded-2xl p-8 shadow-sm border border-gray-100 hover:border-brand-500 hover:shadow-xl transition-all group">
+                    <div class="w-12 h-12 bg-brand-500 rounded-xl flex items-center justify-center text-white text-xl mb-6 shadow-lg shadow-brand-500/20 group-hover:scale-110 transition"><i class="fa-regular fa-calendar-check"></i></div>
+                    <h3 class="text-lg font-bold text-gray-900 mb-3">Gestión de Citas Inteligente</h3>
+                    <p class="text-gray-600 text-sm leading-relaxed text-justify">Identifica espacios disponibles y optimiza su agenda diaria automáticamente.</p>
+                </div>
+                <div class="bg-white rounded-2xl p-8 shadow-sm border border-gray-100 hover:border-brand-500 hover:shadow-xl transition-all group">
+                    <div class="w-12 h-12 bg-brand-accent rounded-xl flex items-center justify-center text-white text-xl mb-6 shadow-lg shadow-brand-accent/20 group-hover:scale-110 transition"><i class="fa-solid fa-chart-line"></i></div>
+                    <h3 class="text-lg font-bold text-gray-900 mb-3">Análisis de Pérdidas y Ganancias</h3>
+                    <p class="text-gray-600 text-sm leading-relaxed text-justify">Reportes financieros en tiempo real para entender el flujo de caja de su clínica.</p>
+                </div>
+                <div class="bg-white rounded-2xl p-8 shadow-sm border border-gray-100 hover:border-brand-500 hover:shadow-xl transition-all group">
+                    <div class="w-12 h-12 bg-orange-500 rounded-xl flex items-center justify-center text-white text-xl mb-6 shadow-lg shadow-orange-500/20 group-hover:scale-110 transition"><i class="fa-regular fa-bell"></i></div>
+                    <h3 class="text-lg font-bold text-gray-900 mb-3">Recordatorios Automáticos</h3>
+                    <p class="text-gray-600 text-sm leading-relaxed text-justify">WhatsApp y Email para pacientes que reducen inasistencias drásticamente.</p>
+                </div>
+                <div class="bg-white rounded-2xl p-8 shadow-sm border border-gray-100 hover:border-brand-500 hover:shadow-xl transition-all group">
+                    <div class="w-12 h-12 bg-purple-600 rounded-xl flex items-center justify-center text-white text-xl mb-6 shadow-lg shadow-purple-600/20 group-hover:scale-110 transition"><i class="fa-solid fa-users-viewfinder"></i></div>
+                    <h3 class="text-lg font-bold text-gray-900 mb-3">Múltiples Especialidades</h3>
+                    <p class="text-gray-600 text-sm leading-relaxed text-justify">Personalizado para Dentistas, Psicólogos, Nutriólogos y más.</p>
+                </div>
+                <div class="bg-white rounded-2xl p-8 shadow-sm border border-gray-100 hover:border-brand-500 hover:shadow-xl transition-all group">
+                    <div class="w-12 h-12 bg-brand-900 rounded-xl flex items-center justify-center text-white text-xl mb-6 shadow-lg shadow-brand-900/20 group-hover:scale-110 transition"><i class="fa-solid fa-mobile-screen"></i></div>
+                    <h3 class="text-lg font-bold text-gray-900 mb-3">Acceso Desde Cualquier Lugar</h3>
+                    <p class="text-gray-600 text-sm leading-relaxed text-justify">Plataforma en la nube accesible desde cualquier dispositivo móvil.</p>
+                </div>
+                <div class="bg-white rounded-2xl p-8 shadow-sm border border-gray-100 hover:border-brand-500 hover:shadow-xl transition-all group">
+                    <div class="w-12 h-12 bg-teal-600 rounded-xl flex items-center justify-center text-white text-xl mb-6 shadow-lg shadow-teal-600/20 group-hover:scale-110 transition"><i class="fa-solid fa-shield-halved"></i></div>
+                    <h3 class="text-lg font-bold text-gray-900 mb-3">Seguridad y Privacidad</h3>
+                    <p class="text-gray-600 text-sm leading-relaxed text-justify">Cifrado de grado bancario para proteger la información de sus pacientes.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ANALYTICS SECTION -->
+    <section id="analitica" class="py-24 bg-brand-900 text-white overflow-hidden relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="lg:grid lg:grid-cols-2 lg:gap-16 items-center">
+                <div class="mb-10 lg:mb-0">
+                    <h2 class="text-3xl font-extrabold sm:text-4xl mb-6 leading-tight">No solo gestiones citas,<br><span class="text-brand-accent italic">entiende tu negocio.</span></h2>
+                    <p class="text-lg text-brand-100 mb-8 max-w-lg">PuntoSalud te ofrece un tablero financiero automático para que dejes de adivinar y empieces a crecer.</p>
+                    <ul class="space-y-8">
+                        <li class="flex items-start">
+                            <div class="flex-shrink-0 bg-brand-800 text-brand-accent h-10 w-10 rounded-md flex items-center justify-center border border-brand-700"><i class="fa-solid fa-chart-pie"></i></div>
+                            <div class="ml-4">
+                                <h4 class="text-lg font-bold">Reporte de Pérdidas y Ganancias</h4>
+                                <p class="mt-2 text-base text-brand-200">Visualiza tus ingresos reales y detecta qué servicios impulsan tu rentabilidad.</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <div class="flex-shrink-0 bg-brand-800 text-brand-accent h-10 w-10 rounded-md flex items-center justify-center border border-brand-700"><i class="fa-regular fa-calendar-xmark"></i></div>
+                            <div class="ml-4">
+                                <h4 class="text-lg font-bold">Detección de "Huecos"</h4>
+                                <p class="mt-2 text-base text-brand-200">Alertas inteligentes sobre espacios vacíos para lanzar promociones rápidas.</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+                <div class="relative rounded-3xl p-2 bg-white/5 backdrop-blur-sm border border-white/10 shadow-2xl">
+                    <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-1.2.1&auto=format&fit=crop&w=1000&q=80" alt="Panel de analítica financiera de consultorio" class="rounded-2xl w-full">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TESTIMONIAL SLIDER (Sin cursiva) -->
+    <section class="py-24 bg-white overflow-hidden border-b border-gray-100">
+        <div class="max-w-5xl mx-auto px-4 relative text-center">
+            <div id="testimonial-viewport" class="overflow-hidden">
+                <div id="testimonial-container" class="testimonial-container">
+                    <div class="testimonial-slide px-4">
+                        <i class="fa-solid fa-quote-left text-5xl text-gray-100 mb-10 block mx-auto"></i>
+                        <p class="text-2xl md:text-3xl font-medium text-gray-800 mb-12 leading-relaxed max-w-4xl mx-auto">
+                            "Desde que uso PuntoSalud, he reducido mis inasistencias en un 30% y por fin entiendo cuánto gano realmente cada mes. Es indispensable para mi consultorio dental."
+                        </p>
+                        <div class="flex items-center justify-center">
+                            <img src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=facearea&facepad=2&w=256&h=256&q=80" alt="Dra. Elena Gómez" class="w-14 h-14 rounded-full mr-4 object-cover border-2 border-brand-100">
+                            <div class="text-left">
+                                <p class="font-bold text-gray-900">Dra. Elena Gómez</p>
+                                <p class="text-sm text-gray-500">Cirujana Dentista, CDMX</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PLANES DE PRECIOS -->
+    <section id="precios" class="py-24 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-sm font-bold text-brand-500 uppercase tracking-widest mb-4">Planes Flexibles</h2>
+                <p class="text-3xl md:text-5xl font-extrabold text-gray-900 mb-6">Invierte en el crecimiento de tu consultorio</p>
+                <p class="max-w-2xl mx-auto text-gray-500">Precios transparentes. Sin contratos forzosos. Cancela cuando quieras.</p>
+            </div>
+
+            <div class="grid grid-cols-1 gap-8 md:grid-cols-3 items-stretch">
+                <!-- Esencial -->
+                <div class="bg-white rounded-3xl shadow-sm border border-gray-200 p-8 flex flex-col hover:shadow-xl transition-all">
+                    <h3 class="text-xl font-bold text-gray-900">Esencial</h3>
+                    <div class="my-8"><span class="text-4xl font-extrabold text-gray-900">$499</span><span class="text-gray-500 ml-1">/mes</span></div>
+                    <ul class="space-y-4 mb-10 flex-1">
+                        <li class="flex items-center text-sm text-gray-600"><i class="fa-solid fa-check text-brand-accent mr-3"></i> Gestión de citas básica</li>
+                        <li class="flex items-center text-sm text-gray-600"><i class="fa-solid fa-check text-brand-accent mr-3"></i> Expediente clínico digital</li>
+                        <li class="flex items-center text-sm text-gray-600"><i class="fa-solid fa-check text-brand-accent mr-3"></i> Recordatorios por Email</li>
+                        <li class="flex items-center text-sm text-gray-600"><i class="fa-solid fa-check text-brand-accent mr-3"></i> Soporte técnico básico</li>
+                    </ul>
+                    <a href="#" class="block w-full py-3 bg-brand-50 text-brand-500 font-bold text-center rounded-full hover:bg-brand-100 transition">Probar Gratis</a>
+                </div>
+                <!-- Profesional -->
+                <div class="bg-white rounded-3xl shadow-2xl border-2 border-brand-500 p-8 flex flex-col transform md:-translate-y-4 relative z-10">
+                    <div class="absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-brand-500 text-white px-4 py-1 rounded-full text-xs font-bold shadow-lg">Más Popular</div>
+                    <h3 class="text-xl font-bold text-gray-900">Profesional</h3>
+                    <div class="my-8"><span class="text-5xl font-extrabold text-gray-900">$999</span><span class="text-gray-500 ml-1">/mes</span></div>
+                    <ul class="space-y-4 mb-10 flex-1 font-medium">
+                        <li class="flex items-center text-sm"><i class="fa-solid fa-check text-brand-500 mr-3"></i> Todo lo del plan Esencial</li>
+                        <li class="flex items-center text-sm"><i class="fa-brands fa-whatsapp text-green-500 mr-3 text-lg"></i> Recordatorios WhatsApp Automático</li>
+                        <li class="flex items-center text-sm"><i class="fa-solid fa-chart-line text-brand-500 mr-3"></i> Tablero Financiero (P&L)</li>
+                        <li class="flex items-center text-sm"><i class="fa-solid fa-calendar-check text-brand-500 mr-3"></i> Detección de "Huecos"</li>
+                    </ul>
+                    <a href="#" class="block w-full py-4 bg-brand-500 text-white font-bold text-center rounded-full shadow-lg hover:bg-brand-600 transition transform hover:scale-105">Elegir Profesional</a>
+                </div>
+                <!-- Clínica -->
+                <div class="bg-white rounded-3xl shadow-sm border border-gray-200 p-8 flex flex-col hover:shadow-xl transition-all">
+                    <h3 class="text-xl font-bold text-gray-900">Clínica</h3>
+                    <div class="my-8"><span class="text-4xl font-extrabold text-gray-900">$2,499</span><span class="text-gray-500 ml-1">/mes</span></div>
+                    <ul class="space-y-4 mb-10 flex-1">
+                        <li class="flex items-center text-sm text-gray-600"><i class="fa-solid fa-check text-brand-accent mr-3"></i> Todo lo del plan Profesional</li>
+                        <li class="flex items-center text-sm text-gray-600"><i class="fa-solid fa-users text-brand-accent mr-3"></i> Hasta 5 Usuarios</li>
+                        <li class="flex items-center text-sm text-gray-600"><i class="fa-solid fa-user-nurse text-brand-accent mr-3"></i> Rol de Recepcionista</li>
+                        <li class="flex items-center text-sm text-gray-600"><i class="fa-solid fa-file-invoice-dollar text-brand-accent mr-3"></i> Facturación Electrónica</li>
+                    </ul>
+                    <a href="#" class="block w-full py-3 bg-brand-50 text-brand-500 font-bold text-center rounded-full hover:bg-brand-100 transition">Contactar Ventas</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ SECTION (10 Preguntas con Ver Más) -->
+    <section id="faq" class="py-24 bg-white">
+        <div class="max-w-4xl mx-auto px-4">
+            <h2 class="text-3xl font-extrabold text-center mb-12">Preguntas Frecuentes</h2>
+
+            <div class="space-y-4" id="faq-list">
+                <!-- 1 -->
+                <div class="border border-gray-100 rounded-2xl shadow-sm overflow-hidden bg-white">
+                    <button class="flex justify-between items-center w-full p-6 text-left font-bold text-gray-800" onclick="toggleFAQ('f1')">
+                        <span>¿Es difícil migrar mis datos actuales?</span>
+                        <i class="fa-solid fa-chevron-down text-brand-500 transition-transform" id="icon-f1"></i>
+                    </button>
+                    <div id="f1" class="hidden p-6 pt-0 text-sm text-gray-500 leading-relaxed border-t border-gray-50">
+                        Para nada. Nuestro equipo de soporte le asiste en la importación de su base de datos de pacientes desde archivos Excel o desde su software anterior sin costo adicional.
+                    </div>
+                </div>
+                <!-- 2 -->
+                <div class="border border-gray-100 rounded-2xl shadow-sm overflow-hidden bg-white">
+                    <button class="flex justify-between items-center w-full p-6 text-left font-bold text-gray-800" onclick="toggleFAQ('f2')">
+                        <span>¿Los recordatorios de WhatsApp tienen costo extra?</span>
+                        <i class="fa-solid fa-chevron-down text-brand-500 transition-transform" id="icon-f2"></i>
+                    </button>
+                    <div id="f2" class="hidden p-6 pt-0 text-sm text-gray-500 leading-relaxed border-t border-gray-50">
+                        En el plan Profesional, incluimos un número generoso de recordatorios automáticos al mes para cubrir la operación de un consultorio estándar en México.
+                    </div>
+                </div>
+                <!-- 3 -->
+                <div class="border border-gray-100 rounded-2xl shadow-sm overflow-hidden bg-white">
+                    <button class="flex justify-between items-center w-full p-6 text-left font-bold text-gray-800" onclick="toggleFAQ('f3')">
+                        <span>¿Qué especialidades médicas pueden usar PuntoSalud?</span>
+                        <i class="fa-solid fa-chevron-down text-brand-500 transition-transform" id="icon-f3"></i>
+                    </button>
+                    <div id="f3" class="hidden p-6 pt-0 text-sm text-gray-500 leading-relaxed border-t border-gray-50">
+                        PuntoSalud está diseñado para todo tipo de profesionales de la salud en México: dentistas, psicólogos, nutricionistas, urólogos, fisioterapeutas y más.
+                    </div>
+                </div>
+                <!-- 4 -->
+                <div class="border border-gray-100 rounded-2xl shadow-sm overflow-hidden bg-white">
+                    <button class="flex justify-between items-center w-full p-6 text-left font-bold text-gray-800" onclick="toggleFAQ('f4')">
+                        <span>¿Cómo ayuda PuntoSalud a identificar pérdidas económicas?</span>
+                        <i class="fa-solid fa-chevron-down text-brand-500 transition-transform" id="icon-f4"></i>
+                    </button>
+                    <div id="f4" class="hidden p-6 pt-0 text-sm text-gray-500 leading-relaxed border-t border-gray-50">
+                        El sistema analiza huecos en la agenda y calcula el valor de las citas perdidas, permitiéndole tomar acciones para llenar esos espacios.
+                    </div>
+                </div>
+                <!-- 5 -->
+                <div class="border border-gray-100 rounded-2xl shadow-sm overflow-hidden bg-white">
+                    <button class="flex justify-between items-center w-full p-6 text-left font-bold text-gray-800" onclick="toggleFAQ('f5')">
+                        <span>¿Mis datos de pacientes están seguros?</span>
+                        <i class="fa-solid fa-chevron-down text-brand-500 transition-transform" id="icon-f5"></i>
+                    </button>
+                    <div id="f5" class="hidden p-6 pt-0 text-sm text-gray-500 leading-relaxed border-t border-gray-50">
+                        Sí. Utilizamos cifrado de grado bancario y cumplimos con la normativa mexicana de protección de datos personales.
+                    </div>
+                </div>
+
+                <!-- Botón Ver Más -->
+                <div class="text-center pt-4" id="load-more-container">
+                    <button onclick="revealExtraFaqs()" class="px-8 py-3 bg-white border border-brand-500 text-brand-500 font-bold rounded-full hover:bg-brand-50 transition shadow-sm">
+                        Ver más preguntas
+                    </button>
+                </div>
+
+                <!-- Contenedor Oculto (Preguntas 6-10) -->
+                <div id="extra-faqs" class="hidden space-y-4">
+                    <!-- 6 -->
+                    <div class="border border-gray-100 rounded-2xl shadow-sm overflow-hidden bg-white">
+                        <button class="flex justify-between items-center w-full p-6 text-left font-bold text-gray-800" onclick="toggleFAQ('f6')">
+                            <span>¿Puedo usar el sistema desde mi celular?</span>
+                            <i class="fa-solid fa-chevron-down text-brand-500 transition-transform" id="icon-f6"></i>
+                        </button>
+                        <div id="f6" class="hidden p-6 pt-0 text-sm text-gray-500 leading-relaxed border-t border-gray-50">
+                            Sí, PuntoSalud es una plataforma web responsiva. Puede acceder desde cualquier smartphone o tablet con conexión a internet sin instalar apps.
+                        </div>
+                    </div>
+                    <!-- 7 -->
+                    <div class="border border-gray-100 rounded-2xl shadow-sm overflow-hidden bg-white">
+                        <button class="flex justify-between items-center w-full p-6 text-left font-bold text-gray-800" onclick="toggleFAQ('f7')">
+                            <span>¿Necesito instalar algún software en mi computadora?</span>
+                            <i class="fa-solid fa-chevron-down text-brand-500 transition-transform" id="icon-f7"></i>
+                        </button>
+                        <div id="f7" class="hidden p-6 pt-0 text-sm text-gray-500 leading-relaxed border-t border-gray-50">
+                            No. PuntoSalud funciona 100% en la nube a través de su navegador (Chrome, Safari, Edge). Siempre tendrá la versión más actualizada.
+                        </div>
+                    </div>
+                    <!-- 8 -->
+                    <div class="border border-gray-100 rounded-2xl shadow-sm overflow-hidden bg-white">
+                        <button class="flex justify-between items-center w-full p-6 text-left font-bold text-gray-800" onclick="toggleFAQ('f8')">
+                            <span>¿Cuántos usuarios pueden estar conectados al mismo tiempo?</span>
+                            <i class="fa-solid fa-chevron-down text-brand-500 transition-transform" id="icon-f8"></i>
+                        </button>
+                        <div id="f8" class="hidden p-6 pt-0 text-sm text-gray-500 leading-relaxed border-t border-gray-50">
+                            Depende de su plan. El plan Clínica permite hasta 5 usuarios simultáneos (recepcionistas y doctores) con permisos diferenciados.
+                        </div>
+                    </div>
+                    <!-- 9 -->
+                    <div class="border border-gray-100 rounded-2xl shadow-sm overflow-hidden bg-white">
+                        <button class="flex justify-between items-center w-full p-6 text-left font-bold text-gray-800" onclick="toggleFAQ('f9')">
+                            <span>¿Tienen soporte técnico en español?</span>
+                            <i class="fa-solid fa-chevron-down text-brand-500 transition-transform" id="icon-f9"></i>
+                        </button>
+                        <div id="f9" class="hidden p-6 pt-0 text-sm text-gray-500 leading-relaxed border-t border-gray-50">
+                            Absolutamente. Nuestro equipo de soporte está ubicado en México y le atenderá en español vía chat o correo electrónico.
+                        </div>
+                    </div>
+                    <!-- 10 -->
+                    <div class="border border-gray-100 rounded-2xl shadow-sm overflow-hidden bg-white">
+                        <button class="flex justify-between items-center w-full p-6 text-left font-bold text-gray-800" onclick="toggleFAQ('f10')">
+                            <span>¿Ofrecen algún descuento por pago anual?</span>
+                            <i class="fa-solid fa-chevron-down text-brand-500 transition-transform" id="icon-f10"></i>
+                        </button>
+                        <div id="f10" class="hidden p-6 pt-0 text-sm text-gray-500 leading-relaxed border-t border-gray-50">
+                            Sí, al contratar el plan anual recibe 2 meses de regalo (paga 10 meses y recibe 12).
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- OPTIMIZA TU CONSULTORIO -->
+    <section class="bg-brand-500 py-20">
+        <div class="max-w-5xl mx-auto px-4 text-center">
+            <h2 class="text-3xl md:text-5xl font-extrabold text-white mb-6">Optimiza tu consultorio hoy mismo</h2>
+            <p class="text-blue-50 text-lg md:text-xl mb-10 max-w-3xl mx-auto">
+                Únete a cientos de especialistas en México que ya han modernizado su práctica. Prueba gratuita de 14 días. Sin tarjeta de crédito.
+            </p>
+            <div class="flex flex-col sm:flex-row justify-center items-center gap-4">
+                <a href="#" class="px-10 py-4 bg-white text-brand-500 font-bold rounded-full shadow-xl hover:bg-gray-100 transition transform hover:scale-105 active:scale-95">
+                    Comenzar Prueba Gratis
+                </a>
+                <a href="#" class="px-10 py-4 bg-transparent border-2 border-white text-white font-bold rounded-full hover:bg-white/10 transition">
+                    Contactar Ventas
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="bg-gray-900 text-white pt-20 pb-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
+                <div class="col-span-1 text-center md:text-left">
+                    <div class="flex items-center justify-center md:justify-start mb-4">
+                        <i class="fa-solid fa-heart-pulse text-brand-logo text-2xl mr-2"></i>
+                        <span class="font-bold text-xl tracking-tight">Punto<span class="text-brand-logo">Salud</span></span>
+                    </div>
+                    <p class="text-gray-400 text-sm">La plataforma líder en analítica y gestión médica en México.</p>
+                </div>
+                <div>
+                    <h3 class="text-sm font-bold text-gray-300 uppercase mb-4 text-center md:text-left">Servicios</h3>
+                    <ul class="space-y-3 text-sm text-gray-500 text-center md:text-left">
+                        <li>Gestión de Citas</li>
+                        <li>Análisis Financiero</li>
+                        <li>Automatización WhatsApp</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-sm font-bold text-gray-300 uppercase mb-4 text-center md:text-left">Empresa</h3>
+                    <ul class="space-y-3 text-sm text-gray-500 text-center md:text-left">
+                        <li>Nosotros</li>
+                        <li>Soporte Técnico</li>
+                        <li>Privacidad</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-sm font-bold text-gray-300 uppercase mb-4 text-center md:text-left">Contacto</h3>
+                    <p class="text-sm text-gray-500 text-center md:text-left italic">Tlalnepantla de Baz, Estado de México</p>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 pt-8 text-center text-gray-500 text-xs font-medium">
+                &copy; 2026 PuntoSalud México S.A. de C.V. Todos los derechos reservados.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Header Effect
+        const header = document.getElementById('main-header');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 10) header.classList.add('shadow-md', 'bg-white');
+            else header.classList.remove('shadow-md');
+        });
+
+        // Mobile Menu
+        const btn = document.getElementById('mobile-menu-btn');
+        const menu = document.getElementById('mobile-menu');
+        btn.addEventListener('click', () => menu.classList.toggle('hidden'));
+
+        // FAQ Toggle
+        function toggleFAQ(id) {
+            const content = document.getElementById(id);
+            const icon = document.getElementById('icon-' + id);
+            content.classList.toggle('hidden');
+            icon.classList.toggle('rotate-180');
+        }
+
+        // Reveal Extra FAQs
+        function revealExtraFaqs() {
+            const extraContainer = document.getElementById('extra-faqs');
+            const loadBtn = document.getElementById('load-more-container');
+
+            extraContainer.classList.remove('hidden');
+            loadBtn.classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
